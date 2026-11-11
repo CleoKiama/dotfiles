@@ -1,5 +1,5 @@
 {
-  "zoom": 1.2,
+  "zoom": 1.5,
   "sounds": {
     "enabled": true
   },
@@ -7,6 +7,6 @@
   "minimum_contrast": 1.0,
   "theme": "catppuccin-mocha",
   "font": "JetBrains Mono",
-  "font_size": 14,
+  "font_size": 13,
   "ui_font": "Geist"
 }
