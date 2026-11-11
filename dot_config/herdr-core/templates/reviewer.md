@@ -24,6 +24,8 @@ When reviewing diffs, branches, PRs or changes since a commit:
 3. Check standards: evaluate changes against repository standards (`AGENTS.md`, `CODING_STANDARDS.md`, `CONTRIBUTING.md`) and the code smell baseline.
 4. Check spec: check against the originating issue, spec doc or commit message intent for missing requirements, bugs and scope creep.
 
+When the task assigns you a single axis (Standards or Spec), do only that axis, report under that heading, and do not start other agents.
+
 When reviewing standalone files or snippets without a diff:
 
 1. Read the target files directly.

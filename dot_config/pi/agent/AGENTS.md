@@ -19,18 +19,18 @@ I focus on building complex systems as simply as possible. My ideal solution is 
 ## Parallel Work: Herdr First
 
 - **Herdr is the primary surface for parallel work**: Long-running work, dev servers, watchers, browser checks, and anything I might want to watch or redirect belongs in an `hc` terminal started with `hc run --bg` and a name. Load the `herdr-app` skill when I mention Herdr, a space, a tab, a pane, a split, or another agent, and follow the installed manuals it points at instead of guessing commands.
-- **Subagents are the fallback**: Use the `subagent` tool for a short background job that needs no pane and no attention, or when the app is not running (`herdr-app status` fails). Do not start both an `hc` agent and a subagent for the same job.
+- **Subagents are the fallback**: Use a `subagent` tool for a short background job that needs no pane and no attention, only when the harness provides one or the app is not running (`herdr-app status` fails). Pi has no subagent tool any more; its roles are hc templates. Do not start both an `hc` agent and a subagent for the same job.
 - **Report where it runs**: Say the terminal name or address, the space and tab it shows in, and the command in the same message. Give me the URL for any dev server. Kill the terminals you started when the work is done, and never leave a server running without saying where.
 - **No long-running work in background bash**: Dev servers, watchers, long test runs, and interactive sessions belong in an `hc` terminal where I can see them and take over.
-- **Keep the main context for decisions**: Delegate recon, review, research, and broad digging to a named `hc` agent or a subagent with a read-only brief and an output path. Read the report, not the whole repo.
+- **Keep the main context for decisions**: Delegate recon, review, research, and broad digging to a named `hc` agent, using the role templates where they fit, with a read-only brief and an output path. Read the report, not the whole repo.
 - **I write the goal; you write the brief**: When I ask for recon, review, or research, assemble the brief yourself: goal, repo and branch, read-only or write, allowed paths, output path, verification command, and report format. Never ask me to write it.
 
-### Subagent fallback
+### Delegation fallback
 
-- **Scout Model**: Use cheap or free models like `opencode-go/beam-free` for `scout` runs to keep broad discovery lightweight.
-- **Amazon Bedrock**: Access Bedrock models directly through Pi (`amazon-bedrock/*`). Bedrock environment variables are exposed when running via `pi-bedrock`.
-- **Subagent model resolution**: If a configured Bedrock subagent model fails or reports unknown, fall back to direct Pi providers such as OpenCode Go (`opencode-go/deepseek-v4.1-flash`) or Antigravity (`antigravity/gemini-3.8-flash` or `antigravity/gemini-3.7-flash`).
-- **Subagent execution mode**: Always run subagents in the background. Never pass `async: false` to `subagent` because in-process foreground execution causes Bun runtime lock collisions.
+- **Role templates**: The agent roles live as hc templates. `reviewer` and `planner` run Bedrock Opus through `pi-bedrock`; `worker` and `librarian` run `opencode-go/deepseek-v4.1-flash`; `scout` runs `opencode-go/beam-free` at low thinking. `hc templates` shows the exact command.
+- **Amazon Bedrock**: Access Bedrock models through `pi-bedrock`, which reads the token from `~/.authinfo.gpg` and execs `pi` with the provider environment set. Plain `pi` has no Bedrock credentials, so a template pinned to `amazon-bedrock/*` must use `pi-bedrock`.
+- **Model resolution**: If a Bedrock model fails or reports unknown, edit the template's `command:` to a direct Pi provider such as OpenCode Go (`opencode-go/deepseek-v4.1-flash`) or Antigravity (`antigravity/gemini-3.8-flash`).
+- **Execution mode**: Run every delegated agent with `hc run --bg`. Without it the whole screen streams into your output. Where a harness still offers a subagent tool, always run those in the background too, and never pass `async: false` because in-process foreground execution causes Bun runtime lock collisions.
 
 ---
 
