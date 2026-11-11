@@ -28,55 +28,14 @@
     "~/.config/pi/agent/prompts"
   ],
   "packages": [
-    "npm:pi-wakatime",
+    "local/pi-wakatime",
     "npm:@tintinweb/pi-tasks",
     "npm:pi-dynamic-workflows",
     "npm:@yusukeshib/pi-stash",
     "npm:@gotgenes/pi-github-tools",
     "npm:@juicesharp/rpiv-ask-user-question",
     "git:github.com/Rahularya01/pi-antigravity",
-    "npm:pi-subagents",
     "npm:pi-web-access"
   ],
-  "hideThinkingBlock": false,
-  "subagents": {
-    "forceTopLevelAsync": true,
-    "asyncByDefault": true,
-    "agentOverrides": {
-      "scout": {
-        "model": "opencode-go/beam-free",
-        "thinking": "low"
-      },
-      "delegate": {
-        "model": "opencode-go/beam-free",
-        "thinking": "low"
-      },
-      "librarian": {
-        "model": "opencode-go/deepseek-v4.1-flash",
-        "thinking": "high"
-      },
-      "worker": {
-        "model": "opencode-go/deepseek-v4.1-flash",
-        "thinking": "high"
-      },
-      "researcher": {
-        "model": "opencode-go/deepseek-v4.1-flash"
-      },
-      "reviewer": {
-        "model": "amazon-bedrock/global.anthropic.claude-opus-4-6-v1",
-        "thinking": "high"
-      },
-      "planner": {
-        "model": "amazon-bedrock/global.anthropic.claude-opus-4-6-v1"
-      },
-      "oracle": {
-        "model": "amazon-bedrock/global.anthropic.claude-opus-4-6-v1",
-        "thinking": "high"
-      },
-      "evidence-auditor": {
-        "model": "amazon-bedrock/global.anthropic.claude-haiku-4-5-20251001-v1:0",
-        "thinking": "medium"
-      }
-    }
-  }
+  "hideThinkingBlock": true
 }
