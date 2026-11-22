@@ -1,0 +1,87 @@
+# Noctalia v5.6.0 shell config for MangoWC — Floating Capsules ("Islands")
+
+[theme]
+source = "builtin"
+builtin = "Catppuccin"
+mode = "dark"
+sync_color_scheme = true
+
+[bar.default]
+position = "top"
+thickness = 34
+margin_edge = 6
+margin_ends = 12
+padding = 6
+widget_spacing = 6
+background_opacity = 0.0
+concave_edge_corners = false
+shadow = false
+contact_shadow = false
+
+capsule = true
+capsule_fill = "surface_container"
+capsule_opacity = 0.92
+capsule_border_width = 1.0
+capsule_padding = 8.0
+capsule_thickness = 0.85
+radius = 12
+radius_top_left = 12
+radius_top_right = 12
+radius_bottom_left = 12
+radius_bottom_right = 12
+
+start = [ "launcher", "workspaces", "cpu", "ram", "network_rx", "network_tx" ]
+center = [ "clock" ]
+end = [
+    "media",
+    "tray",
+    "notifications",
+    "clipboard",
+    "connman",
+    "bluetooth",
+    "volume",
+    "brightness",
+    "battery",
+    "control-center",
+    "session",
+]
+
+[widget.ram]
+stat = "ram_pct"
+
+[widget.connman]
+type = "custom_button"
+glyph = "wifi"
+tooltip = "Network (ConnMan)"
+
+[widget.connman.actions]
+left = "exec connman-gtk"
+
+[system.monitor]
+memory_poll_seconds = 4.0
+
+[dock]
+shadow = false
+
+[shell]
+clipboard_enabled = true
+clipboard_keep_from_closed_apps = true
+
+[shell.panel]
+shadow = false
+
+[nightlight]
+enabled = true
+
+[wallpaper]
+enabled = true
+directory = "/home/cleo/Pictures/wallpapers"
+
+[wallpaper.automation]
+enabled = true
+interval_seconds = 1800
+order = "random"
+
+[widget.clock]
+type = "clock"
+format = "{:%a %d  %H:%M}"

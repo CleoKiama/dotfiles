@@ -25,6 +25,9 @@ fi
 
 s6-rc -l "$live" -up change default   # no-op for services already up
 
+# shell: bar, notifications, OSD, launcher, clipboard, wallpaper rotation
+noctalia >/dev/null 2>&1 &
+
 
 # Text scaling factor for GTK/Wayland applications
 gsettings set org.gnome.desktop.interface text-scaling-factor 1.15
@@ -34,33 +37,17 @@ gnome-keyring-daemon --start --components=secrets,ssh,pkcs11 >/dev/null 2>&1
 export $(gnome-keyring-daemon --start --components=secrets,ssh,pkcs11 2>/dev/null)
 
 
-swaync  >/dev/null 2>&1 &
-
-# clipboard content manager
-wl-paste --type text --watch cliphist store >/dev/null 2>&1 &
-wl-paste --type image --watch cliphist store >/dev/null 2>&1 &
+# clipboard persistence (Noctalia owns the history; no cliphist watchers)
 wl-clip-persist --clipboard regular >/dev/null 2>&1 & # keep clipboard after app closes
-
-swayosd-server >/dev/null 2>&1 & # OSD for volume/brightness
 
 
 hypridle >/dev/null 2>&1 & # screen idle management
-
-sunsetr > /dev/null 2>&1 & # night light
-
-blueman-applet > /dev/null 2>&1 & # bluetooth
-
-connman-gtk --tray > /dev/null 2>&1 & # network tray
 
 
 $HOME/.config/mango/scripts/ai-router.sh >/dev/null 2>&1 &
 
 
-# wallpaper slideshow fow swww
-$HOME/.local/bin/wallpaper_slider $HOME/Pictures/wallpapers 1800 >/dev/null 2>&1 &
 $HOME/.local/bin/battery-watcher.sh >/dev/null 2>&1 &
-
-cliphist wipe
 
 # sway-audio-idle-inhibit  >/dev/null 2>&1 &
 

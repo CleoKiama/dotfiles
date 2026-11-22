@@ -9,13 +9,13 @@ MODE_FILE="$HOME/.config/browser-mode"
 
 show_usage() {
     cat <<EOF
-Usage: $(basename "$0") [work|personal|status|rofi]
+Usage: $(basename "$0") [work|personal|status|menu]
 
 Switch default browser between work and personal modes:
   work      - Set Vivaldi as default browser (xdg-open)
   personal  - Set Zen Browser as default browser (xdg-open)
   status    - Show current mode
-  rofi      - Interactive rofi menu to select mode (default if no args)
+  menu      - Interactive noctalia dmenu menu to select mode (default if no args)
 
 Current mode: $(get_current_mode)
 EOF
@@ -89,7 +89,7 @@ Available modes:
 EOF
 }
 
-show_rofi_menu() {
+show_menu() {
     CURRENT_MODE="$(get_current_mode)"
     
     # Build menu with current mode indicator
@@ -102,9 +102,9 @@ show_rofi_menu() {
         PERSONAL_LABEL="$PERSONAL_LABEL [CURRENT]"
     fi
     
-    # Show rofi menu
+    # Show the picker
     choice=$(printf "%s\n%s\n" "$WORK_LABEL" "$PERSONAL_LABEL" | \
-             rofi -dmenu -p "Browser Mode:" || true)
+             noctalia dmenu -p "Browser Mode:" || true)
     
     [ -n "$choice" ] || exit 0
     
@@ -126,7 +126,7 @@ show_rofi_menu() {
 }
 
 # Main
-case "${1:-rofi}" in
+case "${1:-menu}" in
     work)
         set_work_mode
         ;;
@@ -136,8 +136,8 @@ case "${1:-rofi}" in
     status)
         show_status
         ;;
-    rofi)
-        show_rofi_menu
+    menu)
+        show_menu
         ;;
     -h|--help|help)
         show_usage

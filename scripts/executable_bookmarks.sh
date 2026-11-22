@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # rofi-bookmarks.sh — Pick bookmarks and open in browser
-# Adapted from dmenu-scripts/bookmarks-rofi.sh for rofi + zen-browser
+# Adapted from dmenu-scripts/bookmarks-rofi.sh; the picker is noctalia dmenu
+# (filename kept so existing MangoWC binds keep resolving).
 
 set -eu
 
@@ -56,7 +57,7 @@ choice="$({
   emit personal "$PERS_FILE"
   emit work     "$WORK_FILE"
   emit neutral  "$NEUTRAL_FILE"
-} | sort | rofi -dmenu -p 'Bookmarks:' || true)"
+} | sort | noctalia dmenu -p 'Bookmarks:' || true)"
 
 [ -n "$choice" ] || exit 0
 
