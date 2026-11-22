@@ -30,13 +30,14 @@ radius_top_right = 12
 radius_bottom_left = 12
 radius_bottom_right = 12
 
-start = [ "launcher", "workspaces", "cpu", "ram", "network_rx", "network_tx" ]
+start = [ "launcher", "workspaces", "group:sys", "group:net", "active_window" ]
 center = [ "clock" ]
 end = [
     "media",
     "tray",
     "notifications",
     "clipboard",
+    "caffeine",
     "connman",
     "bluetooth",
     "volume",
@@ -45,6 +46,16 @@ end = [
     "control-center",
     "session",
 ]
+
+[[bar.default.capsule_group]]
+id = "sys"
+members = [ "cpu", "ram" ]
+padding = 6.0
+
+[[bar.default.capsule_group]]
+id = "net"
+members = [ "network_rx", "network_tx" ]
+padding = 6.0
 
 [widget.ram]
 stat = "ram_pct"
@@ -85,3 +96,11 @@ order = "random"
 [widget.clock]
 type = "clock"
 format = "{:%a %d  %H:%M}"
+
+[widget.active_window]
+type = "active_window"
+max_length = 220.0
+
+[widget.volume.actions]
+middle = "exec noctalia msg volume-mute"
+right = "exec pavucontrol"
