@@ -229,29 +229,38 @@
 
 **  Windows Management
 #+begin_src emacs-lisp
-(use-package window
-  :straight nil  
-  :custom
-  (display-buffer-alist
-   '(
-     ;; Catch help, logs, warnings, and messages; pin to bottom side-window (25% height)
-     ("\\*\\(Backtrace\\|Warnings\\|Compile-Log\\|[Hh]elp\\|Messages\\|Bookmark List\\|Ibuffer\\|Occur\\|eldoc.*\\)\\*"
-      (display-buffer-in-side-window)
-      (window-height . 0.25)
-      (side . bottom)
-      (slot . 0))
+    (use-package window
+      :straight nil  
+      :custom
+      (display-buffer-alist
+       '(
+         ;; Catch help, logs, warnings, and messages; pin to bottom side-window (25% height)
+         ("\\*\\(Backtrace\\|Warnings\\|Compile-Log\\|[Hh]elp\\|Messages\\|Bookmark List\\|Ibuffer\\|Occur\\|eldoc.*\\)\\*"
+          (display-buffer-in-side-window)
+          (window-height . 0.25)
+          (side . bottom)
+          (slot . 0))
 
-     ;; Catch diagnostics, completions, and xref results; pin to bottom side-window next to help
-     ("\\*\\(Flycheck.*\\|Flymake.*\\|xref\\|Completions\\)\\*"
-      (display-buffer-in-side-window)
-      (window-height . 0.25)
-      (side . bottom)
-      (slot . 1))
-     )))
+         ;; Catch diagnostics, completions, and xref results; pin to bottom side-window next to help
+         ("\\*\\(Flycheck.*\\|Flymake.*\\|xref\\|Completions\\)\\*"
+          (display-buffer-in-side-window)
+          (window-height . 0.25)
+          (side . bottom)
+          (slot . 1))
+          
+        ;; Right sidebar (33% width): Org-roam backlinks buffer 
+        ("\\*org-roam\\*"
+        (display-buffer-in-side-window)
+        (side . right)
+        (slot . 0)
+        (window-width . 0.33)
+        (window-parameters . ((no-delete-other-windows . t)))) 
+        
+        )))
 #+end_src
 
 **  Isearch 
- 
+
 #+begin_src emacs-lisp
 ;; In this configuration, we're setting up isearch, Emacs's incremental search feature.
 ;; Since we're utilizing Vim bindings, keep in mind that classic Vim search commands
@@ -469,9 +478,6 @@ Mostly reusable functions throughout the config
       "t"  '(:ignore t :which-key "toggles")
       "ts" '(hydra-text-scale/body :which-key "scale text")
 
-      "w"  '(:ignore t :which-key "windows")
-      "wr" '(hydra-window-resize/body :which-key "resize window")
-
       "b"  '(:ignore t :which-key "buffers")
       "bb" '(persp-switch-to-buffer* :which-key "switch buffer")
       "bk" '(persp-kill-buffer* :which-key "kill buffer")
@@ -611,14 +617,6 @@ Mostly reusable functions throughout the config
   "scale text"
   ("j" text-scale-increase "in")
   ("k" text-scale-decrease "out")
-  ("f" nil "finished" :exit t))
-
-(defhydra hydra-window-resize (:timeout 4)
-  "resize window"
-  ("h" shrink-window-horizontally "shrink-width")
-  ("j" enlarge-window "grow-height")
-  ("k" shrink-window "shrink-height")
-  ("l" enlarge-window-horizontally "grow-width")
   ("f" nil "finished" :exit t))
 #+end_src
 
@@ -774,6 +772,7 @@ Mostly reusable functions throughout the config
 
 * Editing helpers
 
+** Rainbow delimiters for elisp
 
 #+begin_src emacs-lisp
 (use-package rainbow-delimiters
@@ -782,6 +781,15 @@ Mostly reusable functions throughout the config
 
 (use-package paredit
   :hook (emacs-lisp-mode . paredit-mode))
+#+end_src
+
+** The enchanted spell checker jinx
+
+#+begin_src emacs-lisp
+  (use-package jinx
+    :hook (emacs-startup . global-jinx-mode)
+    :bind (("M-$" . jinx-correct)
+           ("C-M-$" . jinx-languages)))
 #+end_src
 
 * Nerd icons 
@@ -1601,8 +1609,8 @@ otherwise launch a dedicated terminal for the active perspective."
     (flash-highlight-matches t)    ; Highlight search matches
     (flash-label-position 'overlay); Show label directly on top of match
     (flash-jump-position 'start)   ; Land cursor at start of match
-    (flash-char-jump-labels t)     ; Show labels for extra f/t/F/T matches
-    (flash-char-multi-line t)      ; Allow f/t/F/T to search across lines
+    (flash-char-jump-labels nil)     ; Show labels for extra f/t/F/T matches
+    (flash-char-multi-line nil)      ; Allow f/t/F/T to search across lines
     (flash-nohlsearch t)           ; Clear highlight on jump finish
     (flash-jumplist t)             ; Add jump to evil/emacs jump list
     :config
@@ -2096,7 +2104,7 @@ and select the input window."
 
 #+end_src
 
-**  Org babel (code evaluation and languages)
+** Org babel (code evaluation and languages)
 #+begin_src emacs-lisp
 ;; External Babel backends
 (use-package ob-go
@@ -2139,7 +2147,7 @@ and select the input window."
 #+end_src
 
 ** Note taking 
-***  Org capture
+*** Org capture
 
 #+begin_src emacs-lisp
   (setq org-directory  "~/Projects/org-notes")
@@ -2151,6 +2159,15 @@ and select the input window."
   (setq  org-agenda-files  '(concat ))
   (setq org-agenda-files '("inbox.org" "tasks.org")) 
 #+end_src
+*** Org-roam 
+#+begin_src emacs-lisp
+  (use-package org-roam
+    :after org
+    :config
+    (org-roam-db-autosync-mode)
+    )
+#+end_src
+
 ** Tangle this file on save
 
 Guarded so saving *this specific file* re-tangles =emacs.el=, but

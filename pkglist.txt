@@ -49,8 +49,10 @@ git-lfs
 github-cli
 gnome-disk-utility
 gnome-keyring
+go
 graphviz
 grub
+hunspell-en_us
 hurl
 hypridle
 imagemagick
