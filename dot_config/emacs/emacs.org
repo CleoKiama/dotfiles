@@ -813,7 +813,7 @@ Mostly reusable functions throughout the config
 
 #+end_src
 * File management
-**  Dired
+** Dired
 #+begin_src emacs-lisp
   (use-package dired
     :straight nil                          
@@ -840,6 +840,39 @@ Mostly reusable functions throughout the config
         "l" 'dired-find-file))
     )
 
+#+end_src
+
+** Treemacs
+
+#+begin_src emacs-lisp
+  (use-package treemacs
+    :defer t
+    :commands treemacs
+    :init
+    (setq treemacs-persist-file nil)
+    :config
+    (treemacs-project-follow-mode 1)
+    (treemacs-follow-mode 1)
+    (treemacs-filewatch-mode 1)
+    (treemacs-fringe-indicator-mode 'always)
+    (if treemacs-python-executable
+        (progn
+          (treemacs-git-mode 'deferred)
+          (treemacs-git-commit-diff-mode 1))
+      (treemacs-git-mode 'simple)))
+  
+  (use-package treemacs-evil
+    :after (treemacs evil)
+    :config
+    (define-key evil-treemacs-state-map (kbd "C-n") #'treemacs))
+
+  (use-package treemacs-magit
+    :after (treemacs magit))
+
+  (use-package treemacs-perspective
+    :after (treemacs perspective)
+    :config
+    (treemacs-set-scope-type 'Perspectives))
 #+end_src
 
 * Development 
@@ -1440,7 +1473,7 @@ It draws vertical lines (by default, a character of your choice) at each level o
 
   (add-hook 'python-ts-mode-hook #'cl/set-python-compile-command)
 
-  (global-set-key (kbd "C-c c") #'compile)
+  (global-set-key (kbd "<f5>") #'compile)
   (global-set-key (kbd "C-c k") #'kill-compilation)
   (global-set-key (kbd "C-c r") #'recompile)
 #+end_src
@@ -1999,67 +2032,64 @@ and select the input window."
                         (variable-pitch-mode 1))))
 #+end_src
 
-** The Emacs Reader
+** EMuReader
 
 
 #+begin_src emacs-lisp
   (defun cl/reader-fit-width-70 ()
     "Scale current document page to 70% of the window width."
     (interactive)
-    (let* ((image-width (car (reader--get-current-doc-image-size)))
+    (let* ((image-width (car (emureader--get-current-doc-image-size)))
            (pixel-window-width (window-body-width nil t))
-           (unscaled-width (/ image-width (reader-current-doc-scale-value)))
+           (unscaled-width (/ image-width (emureader-current-doc-scale-value)))
            (scaling-factor (* 0.7 (/ pixel-window-width unscaled-width))))
-      (reader-doc-scale-page scaling-factor)
-      (reader--center-page)))
+      (emureader-doc-scale-page scaling-factor)
+      (emureader--center-page)))
 
-  (use-package reader
-    :straight (reader :type git :host codeberg :repo "MonadicSheep/emacs-reader"
-                      :files ("*.el" "render-core.so")
-                      :pre-build ("make" "all"))
-    :bind ("C-c d" . reader-open-doc)
-    :mode (("\\.\\(?:cbz\\|epub\\|fb2\\|mobi\\|pdf\\|xps\\)\\'" . reader-mode))
-    :commands (reader-open-doc reader-mode)
+  (use-package emureader
+    :bind ("C-c d" . emureader-open-doc)
+    :mode (("\\.\\(?:cbz\\|epub\\|fb2\\|mobi\\|pdf\\|xps\\)\\'" . emureader-mode))
+    :commands (emureader-open-doc emureader-mode)
     :init
-    ;; Upstream bug: reader-saveplace autoloads onto `save-place-after-find-file-hook',
-    ;; which breaks deferred loading by forcing reader and render-core.so to load on ANY file visit.
-    ;; See MonadicSheep/emacs-reader issues #148 and #180.
-    (remove-hook 'save-place-after-find-file-hook #'reader--saveplace-find-file)
+    ;; Upstream bug: emureader-saveplace autoloads onto `save-place-after-find-file-hook',
+    ;; which breaks deferred loading by forcing emureader and render-core.so to load on ANY file visit.
+    ;; See MonadicSheep/emureader issues #148 and #180.
+    (remove-hook 'save-place-after-find-file-hook #'emureader--saveplace-find-file)
     :custom
-    (reader-default-fit #'cl/reader-fit-width-70)
+    (emureader-default-fit #'cl/reader-fit-width-70)
     :config
-    ;; Re-add save-place hook only when reader is actually loaded
-    (add-hook 'save-place-after-find-file-hook #'reader--saveplace-find-file)
-    (reader-global-dark-mode 1)
+    ;; Re-add save-place hook only when emureader is actually loaded
+    (add-hook 'save-place-after-find-file-hook #'emureader--saveplace-find-file)
+    (emureader-global-dark-mode 1)
     (with-eval-after-load 'evil
-      (evil-set-initial-state 'reader-mode 'normal)
-      (evil-define-key '(normal motion) reader-mode-map
-        (kbd "j")   #'reader-scroll-down-or-next-page
-        (kbd "k")   #'reader-scroll-up-or-prev-page
-        (kbd "h")   #'reader-scroll-left
-        (kbd "l")   #'reader-scroll-right
-        (kbd "C-d") #'reader-scroll-down-screen-or-next-page
-        (kbd "C-u") #'reader-scroll-up-screen-or-prev-page
-        (kbd "d")   #'reader-scroll-down-screen-or-next-page
-        (kbd "u")   #'reader-scroll-up-screen-or-prev-page
-        (kbd "gg")  #'reader-first-page
-        (kbd "G")   #'reader-last-page
-        (kbd "J")   #'reader-next-page
-        (kbd "K")   #'reader-previous-page
-        (kbd "n")   #'reader-next-page
-        (kbd "p")   #'reader-previous-page
-        (kbd "r")   #'reader-rotate-clockwise
-        (kbd "R")   #'reader-rotate-counter-clockwise
-        (kbd "+")   #'reader-enlarge-size
-        (kbd "=")   #'reader-enlarge-size
-        (kbd "-")   #'reader-shrink-size
-        (kbd "0")   #'reader-reset-size
-        (kbd "H")   #'reader-fit-to-height
+      (evil-set-initial-state 'emureader-mode 'normal)
+      (evil-define-key '(normal motion) emureader-mode-map
+        (kbd "j")   #'emureader-scroll-down-or-next-page
+        (kbd "k")   #'emureader-scroll-up-or-prev-page
+        (kbd "h")   #'emureader-scroll-left
+        (kbd "l")   #'emureader-scroll-right
+        (kbd "C-d") #'emureader-scroll-down-screen-or-next-page
+        (kbd "C-u") #'emureader-scroll-up-screen-or-prev-page
+        (kbd "d")   #'emureader-scroll-down-screen-or-next-page
+        (kbd "u")   #'emureader-scroll-up-screen-or-prev-page
+        (kbd "gg")  #'emureader-first-page
+        (kbd "G")   #'emureader-last-page
+        (kbd "J")   #'emureader-next-page
+        (kbd "K")   #'emureader-previous-page
+        (kbd "n")   #'emureader-next-page
+        (kbd "p")   #'emureader-previous-page
+        (kbd "r")   #'emureader-rotate-clockwise
+        (kbd "R")   #'emureader-rotate-counter-clockwise
+        (kbd "+")   #'emureader-enlarge-size
+        (kbd "=")   #'emureader-enlarge-size
+        (kbd "-")   #'emureader-shrink-size
+        (kbd "0")   #'emureader-reset-size
+        (kbd "H")   #'emureader-fit-to-height
         (kbd "w")   #'cl/reader-fit-width-70
-        (kbd "W")   #'reader-fit-to-width
-        (kbd "D")   #'reader-dark-mode
-        (kbd "o")   #'reader-outline-show
-        (kbd "q")   #'reader-close-doc)))
+        (kbd "W")   #'emureader-fit-to-width
+        (kbd "D")   #'emureader-dark-mode
+        (kbd "o")   #'emureader-outline-show
+        (kbd "q")   #'emureader-close-doc)))
 #+end_src
 
 * Org Mode
