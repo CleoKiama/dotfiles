@@ -1,0 +1,7 @@
+# -*- mode: snippet -*-
+# name: lua code block
+# key: lua
+# --
+\`\`\`lua
+$0
+\`\`\`

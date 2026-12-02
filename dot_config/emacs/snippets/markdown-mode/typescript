@@ -1,0 +1,7 @@
+# -*- mode: snippet -*-
+# name: typescript code block
+# key: typescript
+# --
+\`\`\`typescript
+$0
+\`\`\`

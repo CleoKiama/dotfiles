@@ -1,0 +1,7 @@
+# -*- mode: snippet -*-
+# name: sql code block
+# key: sql
+# --
+\`\`\`sql
+$0
+\`\`\`

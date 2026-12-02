@@ -1,0 +1,7 @@
+# -*- mode: snippet -*-
+# name: html code block
+# key: html
+# --
+\`\`\`html
+$0
+\`\`\`

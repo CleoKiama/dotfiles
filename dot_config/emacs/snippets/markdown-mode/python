@@ -1,0 +1,7 @@
+# -*- mode: snippet -*-
+# name: python code block
+# key: python
+# --
+\`\`\`python
+$0
+\`\`\`

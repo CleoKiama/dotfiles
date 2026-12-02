@@ -1,0 +1,7 @@
+# -*- mode: snippet -*-
+# name: regex code block
+# key: regex
+# --
+\`\`\`regex
+$0
+\`\`\`

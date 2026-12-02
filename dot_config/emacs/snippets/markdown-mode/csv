@@ -1,0 +1,7 @@
+# -*- mode: snippet -*-
+# name: csv code block
+# key: csv
+# --
+\`\`\`csv
+$0
+\`\`\`

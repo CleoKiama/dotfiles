@@ -1,0 +1,7 @@
+# -*- mode: snippet -*-
+# name: css code block
+# key: css
+# --
+\`\`\`css
+$0
+\`\`\`

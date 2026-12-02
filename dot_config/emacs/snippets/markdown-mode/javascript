@@ -1,0 +1,7 @@
+# -*- mode: snippet -*-
+# name: javascript code block
+# key: javascript
+# --
+\`\`\`javascript
+$0
+\`\`\`

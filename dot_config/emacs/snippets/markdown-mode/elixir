@@ -1,0 +1,7 @@
+# -*- mode: snippet -*-
+# name: elixir code block
+# key: elixir
+# --
+\`\`\`elixir
+$0
+\`\`\`

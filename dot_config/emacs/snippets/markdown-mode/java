@@ -1,0 +1,7 @@
+# -*- mode: snippet -*-
+# name: java code block
+# key: java
+# --
+\`\`\`java
+$0
+\`\`\`

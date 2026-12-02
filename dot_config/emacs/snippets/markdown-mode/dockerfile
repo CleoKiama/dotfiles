@@ -1,0 +1,7 @@
+# -*- mode: snippet -*-
+# name: dockerfile code block
+# key: dockerfile
+# --
+\`\`\`dockerfile
+$0
+\`\`\`

@@ -1,0 +1,7 @@
+# -*- mode: snippet -*-
+# name: jsonc code block
+# key: jsonc
+# --
+\`\`\`jsonc
+$0
+\`\`\`

@@ -1,0 +1,7 @@
+# -*- mode: snippet -*-
+# name: cpp code block
+# key: cpp
+# --
+\`\`\`cpp
+$0
+\`\`\`

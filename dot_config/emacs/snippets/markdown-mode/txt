@@ -1,0 +1,7 @@
+# -*- mode: snippet -*-
+# name: txt code block
+# key: txt
+# --
+\`\`\`txt
+$0
+\`\`\`

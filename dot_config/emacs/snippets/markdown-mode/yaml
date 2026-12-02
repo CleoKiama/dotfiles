@@ -1,0 +1,7 @@
+# -*- mode: snippet -*-
+# name: yaml code block
+# key: yaml
+# --
+\`\`\`yaml
+$0
+\`\`\`

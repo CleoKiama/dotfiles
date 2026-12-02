@@ -1,0 +1,7 @@
+# -*- mode: snippet -*-
+# name: templ code block
+# key: templ
+# --
+\`\`\`templ
+$0
+\`\`\`

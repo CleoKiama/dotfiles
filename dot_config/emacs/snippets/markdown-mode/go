@@ -1,0 +1,7 @@
+# -*- mode: snippet -*-
+# name: go code block
+# key: go
+# --
+\`\`\`go
+$0
+\`\`\`

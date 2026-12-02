@@ -1,0 +1,7 @@
+# -*- mode: snippet -*-
+# name: rust code block
+# key: rust
+# --
+\`\`\`rust
+$0
+\`\`\`

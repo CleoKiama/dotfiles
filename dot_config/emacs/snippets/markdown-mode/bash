@@ -1,0 +1,7 @@
+# -*- mode: snippet -*-
+# name: bash code block
+# key: bash
+# --
+\`\`\`bash
+$0
+\`\`\`

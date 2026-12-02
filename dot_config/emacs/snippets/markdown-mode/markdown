@@ -1,0 +1,7 @@
+# -*- mode: snippet -*-
+# name: markdown code block
+# key: markdown
+# --
+\`\`\`markdown
+$0
+\`\`\`

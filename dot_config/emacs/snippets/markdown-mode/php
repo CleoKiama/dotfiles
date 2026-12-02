@@ -1,0 +1,7 @@
+# -*- mode: snippet -*-
+# name: php code block
+# key: php
+# --
+\`\`\`php
+$0
+\`\`\`
