@@ -10,9 +10,9 @@
 ;;   9 top num  |  9 top alpha  |  10 home alpha  |  4 thumbs  |  tab  |  prtsc  |  `
 
 (deflayer base
-  w    f    p    b    j    l    u    y    ;
+  w    f    p    b    j    l    u    y    @colon-fork
   @r   @s   @t   g    m    @n   @e   @i   @o
-  z    x    c    d    v    @med h    ,    .    @wsp
+  z    @chord-on-x    @chord-on-c    d    v    k    h    ,    .    @wsp
   @bspsym @nav @entnum @m-thumb
   @a
   lrld
@@ -39,7 +39,7 @@
       (tap-hold-opposite-hand-release $hold-time $tap $hold
         (timeout hold)
         (same-hand tap)
-        (neutral-keys x c , .)
+        (neutral-keys .)
         (neutral ignore)
         (tap-repress-timeout 200)
         (require-prior-idle 100))))
@@ -62,29 +62,39 @@
 (t! hrm-shift o rsft)
 
 (defalias
-  ;; One-shot modifiers
-  os-sft (one-shot 2000 lsft)
-  os-alt (one-shot 2000 lalt)
-  os-met (one-shot 2000 lmet)
-  os-ctl (one-shot 2000 lctl)
+  ;; One-shot modifiers (one-shot-release: tap = sticky, hold = normal held mod)
+  os-sft (one-shot-release 2000 lsft)
+  os-alt (one-shot-release 2000 lalt)
+  os-met (one-shot-release 2000 lmet)
+  os-ctl (one-shot-release 2000 lctl)
+  os-cm  (multi (one-shot-release 2000 lctl) (one-shot-release 2000 lalt))
+
+  ;; Swap ; and : on base (unshifted = :, shifted = ;)
+  colon-fork (fork S-; ; (lsft rsft))
 
   ;; Thumbs (physical x, c, ,, .)
   bspsym (tap-hold-release $tap-time $hold-time bspc (layer-while-held symbols))
   to-base (layer-switch base)
   entnum (tap-hold-release $tap-time $hold-time ret (layer-while-held numrow))
   nav (tap-hold-release $tap-time $hold-time spc (layer-while-held navigation))
+  wsp (tap-hold-release $tap-time $hold-time / (layer-while-held workspace))
   cwt (caps-word-custom-toggle 2000
     (a b c d e f g h i j k l m n o p q r s t u v w x y z -)
     (0 1 2 3 4 5 6 7 8 9 bspc del lsft rsft)
   )
-  m-thumb (tap-dance 200 (
-    (tap-hold-release $tap-time $hold-time @os-sft (layer-while-held modifiers))
-    @cwt
-  ))
+  ;; Adaptive Magic + Repeat key (Item 7, aggressive variant)
+  ;; ( -> ) | - -> > | = -> > | : -> : | e -> u | u -> e | fallback -> rpt-any
+  magic (switch
+    ((and (key-history 9 1) (or (key-history lsft 2) (key-history rsft 2)))) S-0 break
+    ((key-history - 1)) S-. break
+    ((key-history = 1)) S-. break
+    ((and (key-history ; 1) (or (key-history lsft 2) (key-history rsft 2)))) S-; break
+    ((key-history e 1)) u break
+    ((key-history u 1)) e break
+    () rpt-any break
+  )
+  m-thumb (tap-hold-release $tap-time $hold-time @magic (layer-while-held modifiers))
 
-  ;; Layer taps on home alpha row:
-  ;; Media layer hold, tap k (now physical k)
-  med (tap-hold-release $tap-time $hold-time k (layer-while-held media))
-  ;; Workspace layer hold, tap / (now physical ret)
-  wsp (tap-hold-release $tap-time $hold-time / (layer-while-held workspace))
+  ;; Merged Sys layer (F1..F12 + Media), activated by (c ,) inner-thumb chord
+  sys-hold (layer-while-held sys)
 )

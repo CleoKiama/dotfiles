@@ -1,38 +1,19 @@
-;; Navigation layer: Vim-style HJKL arrows, mouse wheel, editor shortcuts.
-;; Activated by holding the `c` thumb (Spc/Nav). FunPad: hold `]` here
-;; (@fun). Modifiers: hold `,` thumb. Workspace: hold `ret` right pinky (@wsp).
+;; Navigation layer: Emacs/Evil-safe left hand + HJKL arrows & scroll wheel.
+;; Activated by holding the `c` thumb (Spc/Nav).
+;; Del moved off `x` to right thumb `,`. FunPad+Media merged into `sys` (c + ,).
 ;;
-;; Grid order (matches defsrc/pc.kbd):
-;;   9 top num  |  9 top alpha  |  10 home alpha  |  4 thumbs  |  tab prtsc `
+;; Grid order (matches defsrc/home.kbd):
+;;   9 top num  |  9 top alpha  |  10 home alpha  |  4 thumbs  |  tab prtsc esc
 
 (deflayer navigation
-  @cls XX   XX   XX   home pgdn pgup end  XX
-  S-tab tab  @fwd XX   lft  down up   rght @fun
+  @c-g @c-bspc @c-u @c-d home pgdn pgup end  XX
+  @fwd @bck S-tab tab  lft  down up   rght XX
   @ndo @cut @cpy @rdo @pst @mwl @mwd @mwu @mwr XX
-  del  _    _    _
-  @bck XX   XX
+  XX   _    del  _
+  XX   XX  esc
 )
 
-;; Function keys — hold `]` while on the navigation layer
-(deflayer funpad
-  f2   f3   f4   XX   XX   XX   XX   XX   XX
-  f6   f7   f8   XX   XX   lctl lmet lalt XX
-  f9   f10  f11  f12  XX   XX   XX   XX   XX   XX
-  _    _    _    _
-  f5   XX   f1
-)
-
-(defalias
-  fun (layer-while-held funpad)
-
-  mwu (mwheel-up    50 120)
-  mwd (mwheel-down  50 120)
-  mwl (mwheel-left  50 120)
-  mwr (mwheel-right 50 120)
-)
-
-;; Workspace layer — Super+1..0
-;; Activated by holding `ret` (right pinky)
+;; Workspace layer: Super+1..0, hold `/` (physical ret)
 (deflayer workspace
   M-7  M-8  M-9  M-0  XX   XX   XX   XX   XX
   M-2  M-3  M-4  M-5  XX   XX   XX   XX   XX
@@ -41,14 +22,23 @@
   M-1  XX   M-6
 )
 
-;; Modifiers layer — one-shot / held modifiers
-;; Activated by holding `.` thumb
+(defalias
+  mwu (mwheel-up    50 120)
+  mwd (mwheel-down  50 120)
+  mwl (mwheel-left  50 120)
+  mwr (mwheel-right 50 120)
+)
+
+;; Modifiers + Paredit/Emacs structural editing layer (hold `.` thumb)
+;; Top-left: 1-tap Emacs prefixes (C-x, C-c, M-x, C-g)
+;; Home row: one-shot-release 2000 modifiers + C-M-
+;; Bottom row: Paredit/sexp motions (C-M-a/e/p/n, C-spc | C-M-b/d/u/f/k)
 (deflayer modifiers
-  XX   XX   XX   XX   XX   XX   XX   XX   XX
-  @os-alt @os-met @os-ctl XX   XX   @os-ctl @os-met @os-alt @os-sft
-  XX   XX   XX   XX   XX   XX   XX   XX   XX   XX
-  XX   XX   @to-num XX
-  @os-sft XX   XX
+  @em-cx  @em-cc  @em-mx  @c-g   XX   XX   XX   XX   XX
+  @os-alt @os-met @os-ctl @os-cm @os-cm @os-ctl @os-met @os-alt @os-sft
+  @sx-a   @sx-e   @sx-p   @sx-n  @c-spc @sx-b @sx-d @sx-u @sx-f @sx-k
+  XX      XX      @to-num XX
+  @os-sft XX      XX
 )
 
 ;; vim: set ft=lisp:

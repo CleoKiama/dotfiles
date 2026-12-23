@@ -1,15 +1,21 @@
-;; Media layer: MPRIS playback + volume/brightness.
-;; Activated by holding physical k key (tap = k, hold = media).
+;; Sys layer: merged FunPad (F1..F12 left) + Media (playback/volume/brightness right).
+;; Activated by holding both inner thumbs (`c` + `,`).
 ;;
-;; Grid order (matches defsrc/pc.kbd):
-;;   9 top num  |  9 top alpha  |  10 home alpha  |  4 thumbs  |  tab prtsc `
+;; Grid order (matches defsrc/home.kbd):
+;;   9 top num  |  9 top alpha  |  10 home alpha  |  4 thumbs  |  tab prtsc esc
 
-(deflayer media
-  XX   XX   XX   XX   XX   XX   XX   XX   XX
-  pp   next brdn brup XX   XX   XX   XX   XX
-  vold volu mute XX   XX   XX   XX   XX   XX   XX
+(defalias
+  ;; Mic mute toggle. Kanata is built without cmd support, so emit F24
+  ;; and let the window manager run the toggle.
+  mic f24
+)
+
+(deflayer sys
+  f2   f3   f4   XX   XX   prev pp   next XX
+  f6   f7   f8   XX   XX   vold volu mute XX
+  f9   f10  f11  f12  XX   brdn brup @mic XX   XX
   _    _    _    _
-  prev XX   XX
+  f5   XX   f1
 )
 
 ;; vim: set ft=lisp:

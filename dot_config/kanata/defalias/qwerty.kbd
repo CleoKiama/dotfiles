@@ -2,9 +2,14 @@
   esc-base (multi esc (layer-switch base))
   to-num (layer-switch numrow)
 
-  ;; Navigation layer helper aliases
+  ;; Navigation & editor aliases
   cls C-w   ndo C-z   rdo C-y
   cut C-x   cpy C-c   pst C-v
+  c-g C-g   c-bspc C-bspc   c-u C-u   c-d C-d   c-spc C-spc
+  em-cx C-x em-cc C-c em-mx M-x
+  ;; Paredit / structural sexp editing (Item 9, on modifiers bottom row)
+  sx-a C-M-a  sx-e C-M-e  sx-p C-M-p  sx-n C-M-n
+  sx-b C-M-b  sx-d C-M-d  sx-u C-M-u  sx-f C-M-f  sx-k C-M-k
   bck A-lft fwd A-rght
 
   ;; Numpad digits

@@ -2,7 +2,7 @@
   process-unmapped-keys yes
   block-unmapped-keys yes
   concurrent-tap-hold yes
-  chords-v2-min-idle 100
+  chords-v2-min-idle 35
   delegate-to-first-layer yes
 )
 
@@ -15,17 +15,31 @@
   hold-time 180
   hrm-hold 250
   hrm-idle 170
+  chord-timeout 1500
 )
 
 (include defsrc/current.kbd)
 (include defalias/qwerty.kbd)
+(include defalias/chords.kbd)
 
 (defchordsv2
-  (2 3) @esc-base 40 first-release (numrow)
-  (, .) @to-num   70 first-release ()
+  (2 3)   @esc-base 40 first-release (numrow)
+  (tab ]) @cwt      50 first-release ()
+  (c ,)   @sys-hold 80 first-release ()
+  (, .)   @to-num   70 first-release ()
+  ;; Rare Colemak-DH bigram combos for Elisp / coding (Item 8)
+  (1 2)   S-9       35 first-release (symbols numrow navigation modifiers sys)
+  (3 4)   S-0       35 first-release (symbols numrow navigation modifiers sys)
+  (8 9)   [         35 first-release (symbols numrow navigation modifiers sys)
+  (9 0)   ]         35 first-release (symbols numrow navigation modifiers sys)
+  (a s)   -         35 first-release (symbols numrow navigation modifiers sys)
+  (s d)   S--       35 first-release (symbols numrow navigation modifiers sys)
+  (l ;)   S-;       35 first-release (symbols numrow navigation modifiers sys)
 )
 
 (include deflayer/colemak-dh-base.kbd)
 (include deflayer/symbols.kbd)
 (include deflayer/navigation.kbd)
 (include deflayer/media.kbd)
+(include deflayer/chords.kbd)
+(include deflayer/chords-x.kbd)

@@ -14,65 +14,49 @@ NEW_DEFSRC_TOKS = [
 
 # Canonical layers for the shifted layout
 CANONICAL_BASE = [
-    'w', 'f', 'p', 'b', 'j', 'l', 'u', 'y', ';',
+    'w', 'f', 'p', 'b', 'j', 'l', 'u', 'y', '@colon-fork',
     '@r', '@s', '@t', 'g', 'm', '@n', '@e', '@i', '@o',
-    'z', 'x', 'c', 'd', 'v', '@med', 'h', ',', '.', '@wsp',
+    'z', '@chord-on-x', '@chord-on-c', 'd', 'v', 'k', 'h', ',', '.', '/',
     '@bspsym', '@nav', '@entnum', '@m-thumb',
     '@a', 'lrld', 'q'
 ]
 
 CANONICAL_SYM = [
-    '@<', '@>', '@@', '@%', '@$', '@&', '@*', "@'", '@`',
-    '@pl', '@pr', '@}', '@=', '@\\', '@+', '@-', '@_', '@\'\'',
-    'XX', 'XX', 'XX', 'XX', 'XX', 'XX', 'XX', 'XX', 'XX', 'XX',
+    '@^', '@%', '@$', '@&', '@`', "@'", "@''", '@[', '@]',
+    '@!', '@<', '@>', '@*', '@-', '@pl', '@pr', '@{', '@}',
+    '@~', '@|', '@#', '@\\', '@scl', '@+', '@=', '@_', '@:', '@/',
     '_', '_', '_', '_',
-    '@{', 'XX', '@^'
+    '@@', 'XX', '@?'
 ]
 
 CANONICAL_NUM = [
-    '@7', '@8', '@9', '@0', '@/', '@?', '@#', '@~', '@scl',
-    '@2', '@3', '@4', '@5', '@|', '@!', '@[', '@]', '@:',
+    '@7', '@8', '@9', '@0', '@/', '@|', '@#', '@~', '@?',
+    '@2', '@3', '@4', '@5', '@scl', '@!', '@[', '@]', '@:',
     '@+', '@-', '@*', '@/', '@=', 'XX', '@-', '@,', '@.', '@/',
     '_', '_', '@to-base', '@to-base',
     '@1', 'XX', '@6'
 ]
 
 CANONICAL_NAV = [
-    '@cls', 'XX', 'XX', 'XX', 'home', 'pgdn', 'pgup', 'end', 'XX',
-    'S-tab', 'tab', '@fwd', 'XX', 'lft', 'down', 'up', 'rght', '@fun',
-    '@ndo', '@cut', '@cpy', '@rdo', '@pst', '@mwl', '@mwd', '@mwu', '@mwr', 'XX',
-    'del', '_', '_', '_',
-    '@bck', 'XX', 'XX'
+    '@c-g', '@c-bspc', '@c-u', '@c-d', 'home', 'pgdn', 'pgup', 'end', 'XX',
+    'tab', '@fwd', 'XX', 'XX', 'lft', 'down', 'up', 'rght', 'XX',
+    '@bck', 'XX', 'XX', 'XX', 'XX', '@mwl', '@mwd', '@mwu', '@mwr', 'XX',
+    'XX', '_', 'del', '_',
+    'S-tab', 'XX', 'esc'
 ]
 
-CANONICAL_FP = [
-    'f2', 'f3', 'f4', 'XX', 'XX', 'XX', 'XX', 'XX', 'XX',
-    'f6', 'f7', 'f8', 'XX', 'XX', 'lctl', 'lmet', 'lalt', 'XX',
-    'f9', 'f10', 'f11', 'f12', 'XX', 'XX', 'XX', 'XX', 'XX', 'XX',
+CANONICAL_SYS = [
+    'f2', 'f3', 'f4', 'XX', 'prev', 'pp', 'next', 'XX', 'XX',
+    'f6', 'f7', 'f8', 'XX', 'vold', 'volu', 'mute', 'XX', 'XX',
+    'f9', 'f10', 'f11', 'f12', 'XX', 'brdn', 'brup', '@mic', 'XX', 'XX',
     '_', '_', '_', '_',
     'f5', 'XX', 'f1'
 ]
 
-CANONICAL_WSP = [
-    'M-7', 'M-8', 'M-9', 'M-0', 'XX', 'XX', 'XX', 'XX', 'XX',
-    'M-2', 'M-3', 'M-4', 'M-5', 'XX', 'XX', 'XX', 'XX', 'XX',
-    'XX', 'XX', 'XX', 'XX', 'XX', 'XX', 'XX', 'XX', 'XX', 'XX',
-    '_', '_', '_', '_',
-    'M-1', 'XX', 'M-6'
-]
-
-CANONICAL_MED = [
-    'XX', 'XX', 'XX', 'XX', 'XX', 'XX', 'XX', 'XX', 'XX',
-    'pp', 'next', 'brdn', 'brup', 'XX', 'XX', 'XX', 'XX', 'XX',
-    'vold', 'volu', 'mute', 'XX', 'XX', 'XX', 'XX', 'XX', 'XX', 'XX',
-    '_', '_', '_', '_',
-    'prev', 'XX', 'XX'
-]
-
 CANONICAL_MOD = [
-    'XX', 'XX', 'XX', 'XX', 'XX', 'XX', 'XX', 'XX', 'XX',
-    '@os-alt', '@os-met', '@os-ctl', 'XX', 'XX', '@os-ctl', '@os-met', '@os-alt', '@os-sft',
-    'XX', 'XX', 'XX', 'XX', 'XX', 'XX', 'XX', 'XX', 'XX', 'XX',
+    '@em-cx', '@em-cc', '@em-mx', '@c-g', 'XX', 'XX', 'XX', 'XX', 'XX',
+    '@os-alt', '@os-met', '@os-ctl', '@os-cm', '@os-cm', '@os-ctl', '@os-met', '@os-alt', '@os-sft',
+    '@sx-a', '@sx-e', '@sx-p', '@sx-n', '@c-spc', '@sx-b', '@sx-d', '@sx-u', '@sx-f', '@sx-k',
     'XX', 'XX', '@to-num', 'XX',
     '@os-sft', 'XX', 'XX'
 ]
@@ -107,9 +91,7 @@ def load_layout():
                     get_layer('deflayer/symbols.kbd', 'symbols') or CANONICAL_SYM,
                     get_layer('deflayer/symbols.kbd', 'numrow') or CANONICAL_NUM,
                     get_layer('deflayer/navigation.kbd', 'navigation') or CANONICAL_NAV,
-                    get_layer('deflayer/navigation.kbd', 'funpad') or CANONICAL_FP,
-                    get_layer('deflayer/navigation.kbd', 'workspace') or CANONICAL_WSP,
-                    get_layer('deflayer/media.kbd', 'media') or CANONICAL_MED,
+                    get_layer('deflayer/media.kbd', 'sys') or CANONICAL_SYS,
                     get_layer('deflayer/navigation.kbd', 'modifiers') or CANONICAL_MOD
                 )
     k2i = {tok: idx for idx, tok in enumerate(NEW_DEFSRC_TOKS)}
@@ -119,9 +101,7 @@ def load_layout():
         CANONICAL_SYM,
         CANONICAL_NUM,
         CANONICAL_NAV,
-        CANONICAL_FP,
-        CANONICAL_WSP,
-        CANONICAL_MED,
+        CANONICAL_SYS,
         CANONICAL_MOD
     )
 
@@ -131,11 +111,20 @@ def load_layout():
     sym_toks,
     num_toks,
     nav_toks,
-    fp_toks,
-    wsp_toks,
-    med_toks,
+    sys_toks,
     mod_toks
 ) = load_layout()
+
+assert len(key_to_idx) == 35, f"defsrc has {len(key_to_idx)} tokens"
+for _layer_name, _layer_toks in [
+    ('base', base_toks),
+    ('symbols', sym_toks),
+    ('numrow', num_toks),
+    ('navigation', nav_toks),
+    ('sys', sys_toks),
+    ('modifiers', mod_toks),
+]:
+    assert len(_layer_toks) == 35, f"{_layer_name} layer has {len(_layer_toks)} tokens"
 
 GRID_KEYS = [
     ['`','1','2','3','4','5','6','7','8','9','0','-','='],
@@ -152,12 +141,17 @@ LABEL_MAP = {
     'rsft': 'Shift', 'lsft': 'Shift', 'lshift': 'Shift', 'rshift': 'Shift',
     'lalt': 'Alt', 'ralt': 'Alt', 'lctl': 'Ctrl', 'rctl': 'Ctrl', 'lmet': 'Super', 'rmet': 'Super',
     '@bspsym': 'Bspc / Sym', '@nav': 'Spc / Nav', '@shfwsp': 'Shf / Wksp', '@shf': 'Shift',
-    '@entnum': 'Ret / Num', '@m-thumb': 'Shf / Mod', '@to-base': 'Base', '@to-num': 'Num',
-    '@wsp': 'Wksp', '@med': 'Media', 'med': 'Media',
-    '@os-sft': 'Shift', '@os-alt': 'Alt', '@os-met': 'Super', '@os-ctl': 'Ctrl',
+    '@entnum': 'Ret / Num', '@m-thumb': 'Magic / Mod', '@to-base': 'Base', '@to-num': 'Num',
+    '@colon-fork': ':', '@chord-on-x': 'x', '@chord-on-c': 'c',
+    '@os-sft': 'Shift', '@os-alt': 'Alt', '@os-met': 'Super', '@os-ctl': 'Ctrl', '@os-cm': 'C-M',
+    '@em-cx': 'C-x', '@em-cc': 'C-c', '@em-mx': 'M-x', '@c-g': 'C-g',
+    '@c-bspc': 'C-Bspc', '@c-u': 'C-u', '@c-d': 'C-d', '@c-spc': 'C-Spc',
+    '@sx-a': 'C-M-a', '@sx-e': 'C-M-e', '@sx-p': 'C-M-p', '@sx-n': 'C-M-n',
+    '@sx-b': 'C-M-b', '@sx-d': 'C-M-d', '@sx-u': 'C-M-u', '@sx-f': 'C-M-f', '@sx-k': 'C-M-k',
+    '@mic': 'Mic Mute', '@magic': 'Magic', '@cwt': 'CapsW', '@sys-hold': 'Sys', 'esc': 'Esc',
     '@pl': '(', '@pr': ')', '@cl': '{', '@cr': '}', '@sl': '[', '@sr': ']',
     '@scl': ';', '@ndo': 'Undo', '@cut': 'Cut', '@cpy': 'Copy', '@rdo': 'Redo', '@pst': 'Paste',
-    '@all': 'All', '@sav': 'Save', '@run': 'Run', '@fun': 'FunPad',
+    '@all': 'All', '@sav': 'Save', '@run': 'Run',
     '@std': 'Base', '@mwl': 'WhlL', '@mwd': 'WhlD', '@mwu': 'WhlU', '@mwr': 'WhlR',
     '@^': '^', '@<': '<', '@>': '>', '@$': '$', '@%': '%', '@@': '@', '@&': '&', '@*': '*', '@\'': '\'',
     '@{': '{', '@}': '}', '@=': '=', '@\\': '\\', '@+': '+', '@-': '-', '@/': '/',
@@ -255,9 +249,9 @@ def render_all_svg():
     svg.append('    <circle cx="430" cy="0" r="5" fill="#059669"/>')
     svg.append('    <text x="440" y="4" class="legend" fill="#059669">Nav Layer (c)</text>')
     svg.append('    <circle cx="570" cy="0" r="5" fill="#ea580c"/>')
-    svg.append('    <text x="580" y="4" class="legend" fill="#ea580c">Modifiers (,)</text>')
+    svg.append('    <text x="580" y="4" class="legend" fill="#ea580c">Modifiers (.)</text>')
     svg.append('    <circle cx="715" cy="0" r="5" fill="#0284c7"/>')
-    svg.append('    <text x="725" y="4" class="legend" fill="#0284c7">NumRow Layer (.)</text>')
+    svg.append('    <text x="725" y="4" class="legend" fill="#0284c7">NumRow Layer (,)</text>')
     svg.append('    <circle cx="885" cy="0" r="5" fill="#3b82f6"/>')
     svg.append('    <text x="895" y="4" class="legend" fill="#3b82f6">Thumbs</text>')
     svg.append('  </g>')
@@ -359,7 +353,6 @@ def render_layer_svg(title, subtitle, layer_toks, theme_color, layer_name=""):
         'symbols':   ('fill: #f5f3ff; stroke: #7c3aed;', 'fill: #2e1065; stroke: #a78bfa;', '#7c3aed', '#a78bfa'),
         'navigation':('fill: #ecfdf5; stroke: #059669;', 'fill: #064e3b; stroke: #34d399;', '#059669', '#34d399'),
         'numrow':    ('fill: #f0f9ff; stroke: #0284c7;', 'fill: #0c4a6e; stroke: #38bdf8;', '#0284c7', '#38bdf8'),
-        'workspace': ('fill: #fff1f2; stroke: #e11d48;', 'fill: #4c0519; stroke: #fb7185;', '#e11d48', '#fb7185'),
         'funpad':    ('fill: #fefce8; stroke: #ca8a04;', 'fill: #422006; stroke: #facc15;', '#ca8a04', '#facc15'),
         'thumbs':    ('fill: #eff6ff; stroke: #2563eb;', 'fill: #172554; stroke: #60a5fa;', '#2563eb', '#60a5fa')
     }
@@ -465,15 +458,13 @@ os.makedirs(OUT_DIR, exist_ok=True)
 
 images = {
     'all.png': render_all_svg(),
-    'hrm.png': render_layer_svg('Home-Row Mods (Top Row)', 'tab q w e → Shift Alt Super Ctrl  |  o p [ ] → Ctrl Super Alt Shift', base_toks, 'hrm'),
-    'layer_taps.png': render_layer_svg('Thumb Layer Taps', 'x: Bspc / Sym  |  c: Spc / Nav  |  ,: Ret / Num  |  .: Shf / Mod (2x Caps)', base_toks, 'thumbs'),
-    'symbols.png': render_layer_svg('Symbols Layer', 'Activated by Holding Left Mid Thumb (x)', sym_toks, 'symbols'),
-    'navigation.png': render_layer_svg('Navigation & Editor Layer', 'Activated by Holding Left Index Thumb (c)', nav_toks, 'navigation'),
-    'modifiers.png': render_layer_svg('Modifiers Layer (One-Shot / Held)', 'Activated by Holding Right Mid Thumb (.)', mod_toks, 'hrm'),
-    'numrow.png': render_layer_svg('NumRow Layer', 'Activated by Holding Right Index Thumb (,) — Digits 1..0 & Symbols', num_toks, 'numrow'),
-    'workspace.png': render_layer_svg('Workspace Layer', 'Activated by Holding Right Pinky (ret) — Super+1..0', wsp_toks, 'workspace'),
-    'media.png': render_layer_svg('Media Layer', 'Activated by Holding Physical k Key — Playback & Volume', med_toks, 'symbols'),
-    'fn.png': render_layer_svg('FunPad Sub-Layer', 'F1..F12 Function Keys', fp_toks, 'funpad'),
+    'hrm.png': render_layer_svg('Home-Row Mods', 'tab q w e: Shift Alt Super Ctrl  |  o p [ ]: Ctrl Super Alt Shift', base_toks, 'hrm'),
+    'layer_taps.png': render_layer_svg('Thumb Layer Taps', 'x: Bspc / Sym  |  c: Spc / Nav  |  ,: Ret / Num  |  .: Magic / Mod', base_toks, 'thumbs'),
+    'symbols.png': render_layer_svg('Symbols Layer', 'Hold left mid thumb (x)', sym_toks, 'symbols'),
+    'navigation.png': render_layer_svg('Navigation & Emacs Layer', 'Hold left index thumb (c): Emacs/Evil-safe motions, arrows, scroll', nav_toks, 'navigation'),
+    'modifiers.png': render_layer_svg('Modifiers & Paredit Layer', 'Hold right mid thumb (.): one-shot mods, Emacs prefixes, Paredit', mod_toks, 'hrm'),
+    'numrow.png': render_layer_svg('NumRow Layer', 'Hold right index thumb (,): digits and symbols', num_toks, 'numrow'),
+    'sys.png': render_layer_svg('Sys Layer (FunPad + Media)', 'Hold both inner thumbs (c + ,): F1..F12 and media', sys_toks, 'funpad'),
 }
 
 for filename, markup in images.items():

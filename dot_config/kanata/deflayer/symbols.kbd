@@ -1,14 +1,17 @@
-;; Symbol layer: programming symbols on alpha keys, shifted same as base.
+;; Symbol layer: unified opposite-hand layout (hold left thumb `x`).
+;; ALL 30 non-base symbols on ONE layer:
+;;   Right hand (opposite `x`): ` ' " [ ] / - ( ) { } / + = _ : /
+;;   Left hand (secondary):     ^ % $ & / ! < > * / ~ | # \ ; / @ ?
 ;;
-;; Grid order (matches defsrc/pc.kbd):
-;;   9 top num  |  9 top alpha  |  10 home alpha  |  4 thumbs  |  tab prtsc `
+;; Grid order (matches defsrc/home.kbd):
+;;   9 top num  |  9 top alpha  |  10 home alpha  |  4 thumbs  |  tab prtsc esc
 
 (deflayer symbols
-  @<   @>   @@   @%   @$   @&   @*   @'   @`
-  @pl  @pr  @}   @=   @\   @+   @-   @_   @''
-  XX   XX   XX   XX   XX   XX   XX   XX   XX   XX
+  @^   @%   @$   @&   @`   @'   @''  @[   @]
+  @!   @<   @>   @*   @-   @pl  @pr  @{   @}
+  @~   @|   @#   @\   @scl @+   @=   @_   @:   @/
   _    _    _    _
-  @{   XX   @^
+  @@   XX   @?
 )
 
 ;; Numrow layer — digits 1..0, hold `,` thumb
