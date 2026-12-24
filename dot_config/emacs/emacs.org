@@ -337,12 +337,16 @@ Mostly reusable functions throughout the config
     :group 'appearance)
 
    (defvar cl/ignored-directories
-      '(;; JavaScript/TypeScript
-        "node_modules" ".pnpm" "dist" "build" ".next" ".turbo" "coverage"
-        ;; Rust
-        "target"
-        ;; Python
-        "__pycache__" ".venv" "venv" ".mypy_cache" ".pytest_cache" ".ruff_cache" ".tox"))
+     '("node_modules" ".pnpm" "dist" "build" "target" ".next" ".nuxt" ".turbo"
+       "out" "public/build" "_site" "coverage" ".coverage" ".nyc_output"
+       "pnpm-lock.yaml" "package-lock.json" "yarn.lock" "Cargo.lock"
+       "composer.lock" "poetry.lock" "Pipfile.lock" "go.sum" "mix.lock"
+       ".venv" "venv" "env" "vendor" ".virtualenv" "__pycache__" "*.pyc"
+       ".mypy_cache" ".pytest_cache" ".ruff_cache" ".tox" "*.egg-info"
+       ".vscode" ".idea" "*.swp" "*.swo" "*~" ".DS_Store" "Thumbs.db"
+       ".git" ".svn" ".hg" "*.log" "logs" "tmp" "temp" ".tmp" ".cache"
+       ".Trash" ".Trashes" "ehthumbs.db" "*.min.js" "*.min.css"
+       "*.tsbuildinfo"))
 #+end_src
 
 * Evil Mode
@@ -368,6 +372,7 @@ Mostly reusable functions throughout the config
 
       (evil-global-set-key 'motion "j" 'evil-next-visual-line)
       (evil-global-set-key 'motion "k" 'evil-previous-visual-line)
+      (evil-global-set-key 'normal (kbd "C-n") #'treemacs)
 
       (evil-set-initial-state 'messages-buffer-mode 'normal)
       (evil-set-initial-state 'dashboard-mode 'normal)
@@ -488,9 +493,12 @@ Mostly reusable functions throughout the config
 
       ;; find staff
       "ff" '(consult-fd :which-key "find files")
+      "fa" '(cl/consult-fd-all :which-key "find all files")
       "fw" '(consult-ripgrep :which-key "live grep")
+      "fA" '(cl/consult-ripgrep-all :which-key "grep all files")
       "fW" '(consult-git-grep :which-key "git grep")
       "fh" '(consult-info :which-key "Search info manuals")
+      "fm" '(cl/format-buffer :which-key "format buffer")
       "/"  '(consult-line :which-key "search line")
 
       ;; Flymake navigation
@@ -537,7 +545,7 @@ Mostly reusable functions throughout the config
 #+begin_src emacs-lisp
   ;; do not sync to the system clipboard by default
   (setq select-enable-clipboard nil)
-
+  
   (setq xterm-extra-capabilities
         '(modifyOtherKeys reportBackground setSelection))
 
@@ -549,10 +557,10 @@ Mostly reusable functions throughout the config
         (kill-ring-save (region-beginning) (region-end)))))
 
   (defun cl/get-clipboard-string ()
-    "Fetch string from Wayland system clipboard."
+    "Fetch text from the Wayland system clipboard, ignoring image offers."
     (with-output-to-string
       (with-current-buffer standard-output
-        (call-process "wl-paste" nil t nil "--no-newline"))))
+        (call-process "wl-paste" nil '(t nil) nil "--no-newline" "--type" "text"))))
 
 
 
@@ -564,7 +572,8 @@ Mostly reusable functions throughout the config
           (progn
             (kill-new text)
             (yank))
-        (message "System clipboard is empty.")))) 
+        (message "System clipboard has no text.")))) 
+
 
   (cl/leader-keys
     "y" '(cl/copy-to-clipboard :which-key "yank to clipboard")
@@ -656,13 +665,20 @@ Mostly reusable functions throughout the config
 
 ** Consult
 
+=consult-ripgrep= passes =consult-ripgrep-args= to rg. The =--no-require-git= flag
+applies gitignore rules even outside a git repository; it does not search ignored
+files. That takes =--no-ignore=. Search roots come from =cl/consult-project-root=:
+the current project root when one is found, otherwise a directory you pick. This
+is why a search started outside a project asks where to run. The =fa= and =fA=
+commands keep the usual exclusions while adding =--no-ignore= and =--hidden=.
+
 #+begin_src emacs-lisp
 
   (use-package project
     :straight nil
     :custom
     (project-vc-extra-root-markers
-     '(".git" "package.json" "pyproject.toml" "Cargo.toml" "go.mod" ".project" "Makefile")))
+     '(".git" "package.json" "pyproject.toml" "Cargo.toml" "go.mod" ".project" "Makefile" "justfile" "Justfile")))
 
   (defun cl/consult-project-root (&optional _may-prompt)
     "Return project root if found; prompt for directory if no project is detected."
@@ -678,7 +694,8 @@ Mostly reusable functions throughout the config
     (setq register-preview-delay 0.5)
 
     (setq xref-show-xrefs-function #'consult-xref
-          xref-show-definitions-function #'consult-xref)
+          xref-show-definitions-function #'consult-xref
+          xref-prompt-for-identifier nil)
     :config
     (setq consult-fd-args
           (concat "fd --type f --hidden --exclude .git "
@@ -688,14 +705,32 @@ Mostly reusable functions throughout the config
           (concat consult-ripgrep-args " --no-require-git "
                   (mapconcat (lambda (dir) (format "-g!%s" dir))
                              cl/ignored-directories " ")))
-   
+
+    (defun cl/consult-fd-all ()
+      "Find hidden and ignored files, skipping noisy directories."
+      (interactive)
+      (let ((consult-fd-args
+             (concat "fd --type f --hidden --no-ignore --exclude .git "
+                     (mapconcat (lambda (dir) (concat "--exclude " dir))
+                                cl/ignored-directories " "))))
+        (consult-fd)))
+
+    (defun cl/consult-ripgrep-all ()
+      "Grep hidden and ignored files, skipping noisy directories."
+      (interactive)
+      (let ((consult-ripgrep-args
+             (concat consult-ripgrep-args " --no-ignore --hidden "
+                     (mapconcat (lambda (dir) (format "-g!%s" dir))
+                                cl/ignored-directories " "))))
+        (consult-ripgrep)))
+
     (consult-customize
-     consult-theme :preview-key '(:debounce 0.4 any)
+     consult-theme :preview-key '(:debounce 0.2 any)
      consult-ripgrep consult-git-grep consult-grep consult-man
      consult-bookmark consult-recent-file consult-xref
      consult-source-bookmark consult-source-file-register
      consult-source-recent-file consult-source-project-recent-file
-     :preview-key '(:debounce 0.4 any))
+     :preview-key '(:debounce 0.2 any))
 
     (setq consult-narrow-key "<")
     :custom
@@ -787,7 +822,7 @@ Mostly reusable functions throughout the config
 
 #+begin_src emacs-lisp
   (use-package jinx
-    :hook (emacs-startup . global-jinx-mode)
+    :hook (text-mode . jinx-mode)
     :bind (("M-$" . jinx-correct)
            ("C-M-$" . jinx-languages)))
 #+end_src
@@ -860,7 +895,7 @@ Mostly reusable functions throughout the config
           (treemacs-git-mode 'deferred)
           (treemacs-git-commit-diff-mode 1))
       (treemacs-git-mode 'simple)))
-  
+
   (use-package treemacs-evil
     :after (treemacs evil)
     :config
@@ -899,12 +934,18 @@ Ensures GUI-launched Emacs inherits PATH and other env vars from the login shell
 #+begin_src emacs-lisp
  (use-package treesit-auto
   :after emacs
+  :init
+  (add-to-list 'treesit-language-source-alist
+               '(just "https://github.com/casey/tree-sitter-just"))
   :custom
   (treesit-auto-install 'prompt)
   (treesit-auto-langs '(python typescript javascript tsx go gomod gowork rust lua css html json bash yaml dockerfile markdown toml))  
   :config
   (treesit-auto-add-to-auto-mode-alist treesit-auto-langs)
   (global-treesit-auto-mode)) 
+
+ (use-package just-ts-mode
+  :mode ("/\\(?:\\.\\)?[jJ][uU][sS][tT][fF][iI][lL][eE]\\'" . just-ts-mode))
 #+end_src
 
 ** Markdown
@@ -1286,7 +1327,6 @@ Uses the project's local =node_modules/.bin= (eslint, tsserver, etc.) instead of
     "c"  '(:ignore t :which-key "code")
     "ca" '(cl/lsp-code-action :which-key "code action")
     "cr" '(cl/lsp-rename :which-key "rename")
-    "cf" '(cl/format-buffer :which-key "format buffer")
     "cd" '(consult-flymake :which-key "diagnostics")
     "cs" '(cl/lsp-signature-help :which-key "signature help")
     "co" '(cl/lsp-organize-imports :which-key "organize imports")
@@ -1304,6 +1344,13 @@ Provides inline helpful
        :config
        (setq eldoc-idle-delay 0.5)                  ;; Automatically fetch doc help
        (setq eldoc-echo-area-display-truncation-message nil)
+       (defun cl/eldoc-diagnostics-first ()
+         "Show Flymake diagnostics before other Eldoc contributors."
+         (when (memq #'flymake-eldoc-function eldoc-documentation-functions)
+           (remove-hook 'eldoc-documentation-functions #'flymake-eldoc-function t)
+           (add-hook 'eldoc-documentation-functions #'flymake-eldoc-function nil t)))
+       (add-hook 'flymake-mode-hook #'cl/eldoc-diagnostics-first)
+       (add-hook 'lsp-managed-mode-hook #'cl/eldoc-diagnostics-first)
        :init
        (global-eldoc-mode)) 
   #+end_src
@@ -1463,8 +1510,31 @@ It draws vertical lines (by default, a character of your choice) at each level o
   (setq compilation-read-command nil)
   (setq compilation-ask-about-save nil)
 
+  (defun cl/justfile-root ()
+    (or (locate-dominating-file default-directory "justfile")
+        (locate-dominating-file default-directory "Justfile")
+        (locate-dominating-file default-directory ".justfile")))
+
+  (defun cl/set-compile-command ()
+    (when (cl/justfile-root)
+      (setq-local compile-command "just")))
+
+  (add-hook 'prog-mode-hook #'cl/set-compile-command)
+
+  (defun cl/just-compile ()
+    "Run a just recipe with `compile'."
+    (interactive)
+    (if-let* ((root (cl/justfile-root)))
+        (let* ((default-directory root)
+               (recipes (split-string
+                         (string-trim
+                          (shell-command-to-string "just --summary"))))
+               (recipe (completing-read "just: " recipes nil t)))
+          (compile (concat "just " recipe)))
+      (call-interactively #'compile)))
+
   (defun cl/set-python-compile-command ()
-    (unless (or (file-exists-p "Makefile") (file-exists-p "makefile"))
+    (unless (cl/justfile-root)
       (setq-local compile-command
                   (concat "uv run "
                           (if buffer-file-name
@@ -1473,6 +1543,7 @@ It draws vertical lines (by default, a character of your choice) at each level o
 
   (add-hook 'python-ts-mode-hook #'cl/set-python-compile-command)
 
+  (global-set-key (kbd "C-c j") #'cl/just-compile)
   (global-set-key (kbd "<f5>") #'compile)
   (global-set-key (kbd "C-c k") #'kill-compilation)
   (global-set-key (kbd "C-c r") #'recompile)
@@ -2097,40 +2168,50 @@ and select the input window."
 ** Base org config
 
 #+begin_src emacs-lisp
-    (defun cleo/org-mode-setup ()
-      (org-indent-mode)
-      (variable-pitch-mode 1)
-      (auto-fill-mode 0)
-      (setq evil-auto-indent t))
+  (defun cleo/org-mode-setup ()
+    (org-indent-mode)
+    (variable-pitch-mode 1)
+    (auto-fill-mode 0)
+    (setq evil-auto-indent t))
 
-    (use-package org
-      :straight (:branch "bugfix") ;; make sure this matches the one in init.el
-      :hook (org-mode . cleo/org-mode-setup)
-      :custom
-        (org-confirm-babel-evaluate nil)
-      :config
-      (setq org-ellipsis " ▾")
-      (set-face-attribute 'org-block nil :inherit 'fixed-pitch)
-      (set-face-attribute 'org-code nil :inherit '(shadow fixed-pitch))
-      (set-face-attribute 'org-verbatim nil :inherit '(shadow fixed-pitch))
-      (set-face-attribute 'org-special-keyword nil :inherit '(font-lock-comment-face fixed-pitch))
-      (set-face-attribute 'org-meta-line nil :inherit '(font-lock-comment-face fixed-pitch))
-      (set-face-attribute 'org-checkbox nil :inherit 'fixed-pitch)
-      (set-face-attribute 'org-table nil :inherit 'fixed-pitch)
-      (set-face-attribute 'org-formula nil :inherit 'fixed-pitch)
-      )
+  (use-package org
+    :straight (:branch "bugfix") ;; make sure this matches the one in init.el
+    :hook (org-mode . cleo/org-mode-setup)
+    :custom
+      (org-confirm-babel-evaluate nil)
+    :config
+    (setq org-ellipsis " ▾")
+    (set-face-attribute 'org-block nil :inherit 'fixed-pitch)
+    (set-face-attribute 'org-code nil :inherit '(shadow fixed-pitch))
+    (set-face-attribute 'org-verbatim nil :inherit '(shadow fixed-pitch))
+    (set-face-attribute 'org-special-keyword nil :inherit '(font-lock-comment-face fixed-pitch))
+    (set-face-attribute 'org-meta-line nil :inherit '(font-lock-comment-face fixed-pitch))
+    (set-face-attribute 'org-checkbox nil :inherit 'fixed-pitch)
+    (set-face-attribute 'org-table nil :inherit 'fixed-pitch)
+    (set-face-attribute 'org-formula nil :inherit 'fixed-pitch)
 
-    (use-package visual-fill-column
-      :straight (visual-fill-column
-                 :type git
-                 :host nil
-                 :repo "https://codeberg.org/joostkremers/visual-fill-column.git")
-                 :init
-    	;; Set these globally so they apply to any new buffer where the mode is activated
-    	     (setq-default visual-fill-column-width 100)
-    	     (setq-default visual-fill-column-center-text t)
-    	     :hook (org-mode . visual-fill-column-mode)
-    	     )
+    
+    ;; video and audio
+    (add-to-list 'org-file-apps
+                 '("\\.\\(?:mp4\\|mkv\\|webm\\|mov\\|mp3\\|flac\\|opus\\|m4a\\)\\'"
+                   . "mpv --force-window %s"))  
+    ;; PDFs
+    (add-to-list 'org-file-apps '("\\.pdf\\'" . "zathura %s"))
+    ;; HTML
+    (add-to-list 'org-file-apps '("\\.x?html?\\'" . "zen-browser %s"))
+    )
+
+  (use-package visual-fill-column
+    :straight (visual-fill-column
+               :type git
+               :host nil
+               :repo "https://codeberg.org/joostkremers/visual-fill-column.git")
+               :init
+  	;; Set these globally so they apply to any new buffer where the mode is activated
+  	     (setq-default visual-fill-column-width 100)
+  	     (setq-default visual-fill-column-center-text t)
+  	     :hook (org-mode . visual-fill-column-mode)
+  	     )
 
 #+end_src
 
@@ -2184,10 +2265,14 @@ and select the input window."
   (setq org-default-notes-file (concat org-directory "/inbox.org"))
 
   (setq org-archive-location (concat org-directory "/archives"  "/%s_archive::datetree/"))
+  (setq  org-attach-id-dir  "~/Files/org-attach")
+  (setq  org-attach-use-inheritance  t)
+
 
   (global-set-key (kbd "C-c o c") #'org-capture)
   (setq  org-agenda-files  '(concat ))
   (setq org-agenda-files '("inbox.org" "tasks.org")) 
+
 #+end_src
 *** Org-roam 
 #+begin_src emacs-lisp
@@ -2195,8 +2280,13 @@ and select the input window."
     :after org
     :config
     (org-roam-db-autosync-mode)
+    :custom
+      (org-roam-directory (concat org-directory "/notes"))
     )
 #+end_src
+
+#+RESULTS:
+: t
 
 ** Tangle this file on save
 

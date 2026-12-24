@@ -27,6 +27,8 @@
       frame-inhibit-implied-resize 'force
       inhibit-compacting-font-caches t)
 
+(add-to-list 'default-frame-alist '(alpha-background . 0.9))
+
 ;;; Bidirectional text — skip BPA for faster display (LTR code only)
 (setq bidi-inhibit-bpa t)
 
